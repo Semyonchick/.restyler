@@ -29,5 +29,12 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Build
-        run: yarn check
+      - name: Build and verify assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          output="$RUNNER_TEMP/restyler-build"
+          yarn build --outDir "$output"
+          for asset in app.js app.css spritemap.svg; do
+            test -s "$output/$asset"
+          done
